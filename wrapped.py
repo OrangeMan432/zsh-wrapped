@@ -1,14 +1,20 @@
 from modules import *
+import os
 
 setheadercolor("teal")
 clear()
 printtotal("lime")
 firstcommand("green", "purple")
-topcmds(12,"green","magenta")
+topcmds(12, "green","magenta")
 mostargs("cd", 5, "yellow")
 mostargs("tree", 5, "red")
 mostargs("python3", 12, "green")
-percentage("python3","green")
+
+if os.name == "posix":
+    percentage("python3","green")
+elif os.name == "nt":
+    percentage("python","green")
+
 percentage("cd","blue")
 top_pings(5, "green")
 hourly("green", "purple")

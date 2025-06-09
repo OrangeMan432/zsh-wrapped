@@ -3,7 +3,10 @@ from pathlib import Path
 from collections import Counter
 
 # Get current shell using dark magic (works 90% of the time)
-shell = os.popen(f"ps -p {os.getppid()} -o comm=").read().strip()
+if os.name == "posix":
+    shell = os.popen(f"ps -p {os.getppid()} -o comm=").read().strip()
+elif os.name == "nt":
+    shell = os.environ.get("SHELL", "unknown").split("\\")[-1].split(".")[0]
 
 # Locate the user's history file based on shell type using a lookup table
 HIST_FILE = Path.home() / (
@@ -121,14 +124,20 @@ def print_stats(title, data, color1, color2, action):
 # Then takes that package manager and runs the proper command to see manually installed packages
 # Only arch support exists as of now so serves more of a check more than anything
 def get_manager():
-    with open("/etc/os-release") as f:
-        data = f.read()
-    if "arch" in data:
-        return "pacman"
-    elif "debian" in data:
-       return "apt"
-    else:
-        return ""
+    try:
+        with open("/etc/os-release") as f:
+            data = f.read()
+        if "arch" in data:
+            return "pacman"
+        elif "debian" in data:
+           return "apt"
+        else:
+            return ""
+    except FileNotFoundError:
+        if os == "nt":
+            return "winget"
+        else:
+            return ""
 
 # Function to display the most used arguments for a specific command
 def mostargs(command, top_n, color):
@@ -139,9 +148,12 @@ def mostargs(command, top_n, color):
 def topcmds(num, color1, color2):
     print_stats(f"Top {num} used commands", Counter(first_words).most_common(num), color1, color2, "used")
 
-# Function to clear the terminal - only works on linux shells but this program literally is for linux shells - shouldn't be a problem
+# Function to clear the terminal
 def clear():
-    os.system("clear")
+    if os.name == "posix":
+        os.system("clear")
+    elif os.name == "nt":
+        os.system("cls")
 
 # Print the total number of commands run
 # Note that len(first_words) means total commands run
