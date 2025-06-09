@@ -8,11 +8,12 @@ firstcommand("green", "purple")
 topcmds(12, "green","magenta")
 mostargs("cd", 5, "yellow")
 mostargs("tree", 5, "red")
-mostargs("python3", 12, "green")
 
 if os.name == "posix":
+    mostargs("python3", 12, "green")
     percentage("python3","green")
 elif os.name == "nt":
+    mostargs("python", 12, "green")
     percentage("python","green")
 
 percentage("cd","blue")
